@@ -142,15 +142,33 @@ export const deriveCompetitors = ({
     };
   });
 
-  return rawCompetitors
+  // Seeds are relative to the competitors actually in the final: anyone who
+  // ranked ahead in the source ranking but is not in the final (for example,
+  // because they withdrew) does not count.
+  const finalistSeed = (realSeed: number) =>
+    realSeed > 0
+      ? 1 +
+        rawCompetitors.filter(
+          (other) => other.realSeed > 0 && other.realSeed < realSeed,
+        ).length
+      : 0;
+  const finalists = rawCompetitors.map((competitor) => ({
+    ...competitor,
+    realSeed: finalistSeed(competitor.realSeed),
+  }));
+
+  return finalists
     .map((competitor) => ({
       name: competitor.name,
       country: competitor.country,
       seed:
         competitor.realSeed -
         (region.prioritizeLocals && competitor.isLocal
-          ? rawCompetitors.filter(
-              (other) => !other.isLocal && other.realSeed < competitor.realSeed,
+          ? finalists.filter(
+              (other) =>
+                !other.isLocal &&
+                other.realSeed > 0 &&
+                other.realSeed < competitor.realSeed,
             ).length
           : 0),
       result: competitor.result,
