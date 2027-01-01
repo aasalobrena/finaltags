@@ -19,7 +19,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@cubing/icons": "3.0.5",
+    "@cubing/icons": "3.1.0",
     "@wca/helpers": "2.0.0"
   },
   "type": "module"
